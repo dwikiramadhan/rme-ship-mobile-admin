@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/password_policy.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../environment/presentation/server_connection_controller.dart';
 import '../../sync/presentation/offline_data_card.dart';
@@ -749,7 +750,17 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
   bool _obscureConfirm = true;
 
   @override
+  void initState() {
+    super.initState();
+    // Redraw the checklist as the new password is typed.
+    _newPw.addListener(_onNewPasswordChanged);
+  }
+
+  void _onNewPasswordChanged() => setState(() {});
+
+  @override
   void dispose() {
+    _newPw.removeListener(_onNewPasswordChanged);
     _oldPw.dispose();
     _newPw.dispose();
     _confirmPw.dispose();
@@ -854,11 +865,19 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
                   obscure: _obscureNew,
                   onToggle: () => setState(() => _obscureNew = !_obscureNew),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Wajib diisi';
-                    if (v.length < 6) return 'Minimal 6 karakter';
-                    return null;
+                    if (v == null || v.isEmpty) return 'Wajib diisi';
+                    final user = ref.read(authControllerProvider).session?.user;
+                    return PasswordPolicy.error(
+                      v,
+                      fullName: user?.name,
+                      username: user?.username,
+                      email: user?.email,
+                      current: _oldPw.text,
+                    );
                   },
                 ),
+                const SizedBox(height: 8),
+                _PasswordChecklist(password: _newPw.text),
                 const SizedBox(height: 12),
                 _PasswordField(
                   label: 'Konfirmasi Kata Sandi Baru',
@@ -868,7 +887,7 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
                       setState(() => _obscureConfirm = !_obscureConfirm),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return 'Wajib diisi';
-                    if (v.trim() != _newPw.text.trim()) {
+                    if (v != _newPw.text) {
                       return 'Tidak cocok dengan kata sandi baru';
                     }
                     return null;
@@ -919,6 +938,53 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
   }
 }
 
+/// Password policy rules, ticked as they are met.
+class _PasswordChecklist extends StatelessWidget {
+  const _PasswordChecklist({required this.password});
+
+  final String password;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 14,
+          runSpacing: 4,
+          children: [
+            for (final c in PasswordPolicy.checks(password))
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    c.ok ? LucideIcons.check : LucideIcons.x,
+                    size: 13,
+                    color: c.ok ? const Color(0xFF0D9488) : AppColors.sub,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    c.label,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w500,
+                      color: c.ok ? const Color(0xFF0D9488) : AppColors.sub,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Hindari kata umum (mis. "Bayan@2026") serta nama, username, atau email Anda.',
+          style: TextStyle(fontSize: 10.5, color: AppColors.sub),
+        ),
+      ],
+    );
+  }
+}
+
 class _PasswordField extends StatelessWidget {
   const _PasswordField({
     required this.label,
@@ -958,6 +1024,8 @@ class _PasswordField extends StatelessWidget {
             color: AppColors.text,
           ),
           decoration: InputDecoration(
+            // Policy messages can be long.
+            errorMaxLines: 3,
             isDense: true,
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
