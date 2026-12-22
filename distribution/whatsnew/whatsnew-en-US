@@ -1,6 +1,3 @@
-First release of RME Bayan Peduli, the electronic medical record for the staff of the Bayan Peduli hospital ship:
-• Patient and visit registration per harbor
-• Doctor exams, ICD-10 diagnoses, prescriptions, doctor and lab referrals
-• Pharmacy and lab queues
-• Medicine stock and stock adjustments
-• Works offline and syncs automatically when back online
+Account security update:
+• New passwords need at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol
+• A live checklist on Change Password shows which rules are met as you type

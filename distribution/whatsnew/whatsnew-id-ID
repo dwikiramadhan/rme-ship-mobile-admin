@@ -1,6 +1,3 @@
-Rilis pertama RME Bayan Peduli, rekam medis elektronik untuk staf Rumah Sakit Kapal Bayan Peduli:
-• Pendaftaran pasien dan kunjungan per pelabuhan
-• Pemeriksaan dokter, diagnosa ICD-10, resep, rujukan dokter dan lab
-• Antrean farmasi dan laboratorium
-• Stok obat dan adjustment stok
-• Tetap bisa dipakai saat offline, tersinkron otomatis saat online
+Pembaruan keamanan akun:
+• Kata sandi baru wajib minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol
+• Checklist syarat kata sandi tercentang langsung saat mengetik di Ubah Kata Sandi
