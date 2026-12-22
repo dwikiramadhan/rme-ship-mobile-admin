@@ -86,3 +86,7 @@ jobs:
           whatsNewDirectory: distribution/whatsnew
           track: ${{ inputs.track || 'internal' }}
           status: completed
+          # Commit the release without sending it for review: Play refuses an
+          # automatic send while the app has changes awaiting review. Press
+          # "Send for review" in Play Console when it asks.
+          changesNotSentForReview: true
